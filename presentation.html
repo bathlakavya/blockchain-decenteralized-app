@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DApps — In-Depth Understanding</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',sans-serif;background:#000;color:#fff;overflow-x:hidden}
+.font-oswald{font-family:'Oswald',sans-serif}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.02)}
+::-webkit-scrollbar-thumb{background:rgba(168,85,247,.3);border-radius:3px}
+
+.glass{background:rgba(255,255,255,.03);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.07)}
+.glass-purple{background:rgba(168,85,247,.06);backdrop-filter:blur(10px);border:1px solid rgba(168,85,247,.15)}
+.glass-red{background:rgba(239,68,68,.06);backdrop-filter:blur(10px);border:1px solid rgba(239,68,68,.15)}
+.glass-green{background:rgba(34,197,94,.06);backdrop-filter:blur(10px);border:1px solid rgba(34,197,94,.15)}
+.glass-blue{background:rgba(59,130,246,.06);backdrop-filter:blur(10px);border:1px solid rgba(59,130,246,.15)}
+
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 20px rgba(168,85,247,.2)}50%{box-shadow:0 0 40px rgba(168,85,247,.45)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+.section{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 24px;position:relative}
+.section-sm{min-height:auto;padding:80px 24px}
+
+.tag{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:9999px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.flow-arrow{color:#A855F7;font-size:18px;animation:blink 1.4s ease-in-out infinite;flex-shrink:0}
+.flow-node{padding:8px 16px;border-radius:10px;font-size:12px;font-weight:600;text-align:center;white-space:nowrap}
+
+.nav-pill{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:4px;padding:8px 6px;border-radius:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.06)}
+.nav-pip{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.12);cursor:pointer;transition:all .35s ease}
+.nav-pip.active{background:#A855F7;box-shadow:0 0 8px rgba(168,85,247,.5);height:18px;border-radius:3px}
+
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .65s ease-out,transform .65s ease-out}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-32px);transition:opacity .65s ease-out,transform .65s ease-out}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-scale{opacity:0;transform:scale(.88);transition:opacity .55s ease-out,transform .55s ease-out}
+.reveal-scale.visible{opacity:1;transform:scale(1)}
+
+.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(168,85,247,.2),transparent)}
+.speaker-note{font-size:13px;color:rgba(255,255,255,.3);font-style:italic;display:flex;align-items:center;gap:8px;margin-top:20px;padding:10px 16px;border-radius:8px;background:rgba(255,255,255,.02);border-left:2px solid rgba(168,85,247,.3)}
+.speaker-note iconify-icon{color:#A855F7;flex-shrink:0}
+
+@media(max-width:768px){
+.section{padding:60px 18px}
+.flow-node{padding:6px 10px;font-size:10px}
+.nav-pill{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- BG Effects -->
+<div style="position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0"></div>
+<div style="position:fixed;width:600px;height:600px;border-radius:50%;filter:blur(140px);opacity:.06;background:#A855F7;top:-200px;left:-150px;pointer-events:none;z-index:0"></div>
+<div style="position:fixed;width:500px;height:500px;border-radius:50%;filter:blur(140px);opacity:.05;background:#3B82F6;bottom:-200px;right:-150px;pointer-events:none;z-index:0"></div>
+
+<!-- Side Nav -->
+<nav class="nav-pill" id="sideNav"></nav>
+
+<!-- ============ SLIDE 1: TITLE ============ -->
+<section class="section" id="s1">
+<div style="text-align:center;max-width:780px;position:relative;z-index:1">
+  <div class="reveal-scale" style="margin-bottom:24px">
+    <span class="tag" style="background:rgba(168,85,247,.12);color:#A855F7;border:1px solid rgba(168,85,247,.25)">
+      <iconify-icon icon="lucide:blocks" width="12"></iconify-icon> Blockchain Technology
+    </span>
+  </div>
+  <h1 class="font-oswald reveal" style="font-size:clamp(40px,7vw,82px);font-weight:500;line-height:.95;letter-spacing:-.02em;margin-bottom:14px">
+    Decentralized<br>Applications
+  </h1>
+  <p class="reveal" style="font-size:clamp(16px,2.2vw,22px);color:rgba(255,255,255,.45);font-weight:300;margin-bottom:36px">
+    In-Depth Study of Blockchain-Based Apps
+  </p>
+  <div class="reveal" style="width:60px;height:2px;background:linear-gradient(90deg,transparent,#A855F7,transparent);margin:0 auto 28px"></div>
+  <p class="reveal" style="font-size:13px;color:rgba(255,255,255,.25);font-weight:400;letter-spacing:.04em">
+    Name &nbsp;/&nbsp; Class &nbsp;/&nbsp; Date
+  </p>
+  <div class="reveal" style="margin-top:48px;animation:float 3s ease-in-out infinite">
+    <iconify-icon icon="lucide:chevrons-down" width="22" style="color:rgba(255,255,255,.15)"></iconify-icon>
+  </div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 2: WHAT IS A DAPP ============ -->
+<section class="section" id="s2">
+<div style="max-width:880px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(168,85,247,.12);color:#A855F7;border:1px solid rgba(168,85,247,.2)">
+      <iconify-icon icon="lucide:help-circle" width="11"></iconify-icon> Definition
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(30px,5vw,50px);font-weight:500;letter-spacing:-.02em;margin-bottom:32px">
+    What is a DApp?
+  </h2>
+  <div class="reveal" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px">
+    <div class="glass-purple" style="border-radius:16px;padding:26px 22px;text-align:center">
+      <iconify-icon icon="lucide:layout" width="26" style="color:#A855F7;margin-bottom:10px"></iconify-icon>
+      <p style="font-size:15px;font-weight:600;margin-bottom:3px">Frontend</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.35)">User Interface</p>
+    </div>
+    <div class="glass-purple" style="border-radius:16px;padding:26px 22px;text-align:center">
+      <iconify-icon icon="lucide:file-code" width="26" style="color:#A855F7;margin-bottom:10px"></iconify-icon>
+      <p style="font-size:15px;font-weight:600;margin-bottom:3px">Smart Contract</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.35)">Backend Logic</p>
+    </div>
+    <div class="glass-purple" style="border-radius:16px;padding:26px 22px;text-align:center">
+      <iconify-icon icon="lucide:link" width="26" style="color:#A855F7;margin-bottom:10px"></iconify-icon>
+      <p style="font-size:15px;font-weight:600;margin-bottom:3px">Blockchain</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.35)">Decentralized Network</p>
+    </div>
+  </div>
+  <div class="reveal glass" style="border-radius:12px;padding:16px 22px;display:flex;align-items:center;gap:14px">
+    <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#A855F7,#3B82F6);display:flex;align-items:center;justify-content:center;flex-shrink:0;animation:pulseGlow 3s ease-in-out infinite">
+      <iconify-icon icon="lucide:lightbulb" width="17"></iconify-icon>
+    </div>
+    <div>
+      <p style="font-size:10px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:2px">Key Insight</p>
+      <p style="font-size:15px;font-weight:500">Trust shifts from <span style="color:#EF4444;text-decoration:line-through;opacity:.6">company</span> → <span style="color:#A855F7">code</span></p>
+    </div>
+  </div>
+  <div class="reveal" style="margin-top:16px;display:flex;gap:20px;flex-wrap:wrap">
+    <span style="font-size:12px;color:rgba(255,255,255,.28);display:flex;align-items:center;gap:5px"><iconify-icon icon="lucide:x-circle" width="13" style="color:#EF4444"></iconify-icon> No central authority</span>
+    <span style="font-size:12px;color:rgba(255,255,255,.28);display:flex;align-items:center;gap:5px"><iconify-icon icon="lucide:cpu" width="13" style="color:#3B82F6"></iconify-icon> Logic runs on blockchain</span>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Ye sirf app nahi, ek decentralized system hai</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 3: PROBLEMS ============ -->
+<section class="section" id="s3">
+<div style="max-width:880px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(239,68,68,.1);color:#EF4444;border:1px solid rgba(239,68,68,.2)">
+      <iconify-icon icon="lucide:alert-triangle" width="11"></iconify-icon> The Problem
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(30px,5vw,48px);font-weight:500;letter-spacing:-.02em;margin-bottom:32px">
+    Traditional Apps Are <span style="color:#EF4444">Broken</span>
+  </h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+    <div class="glass-red reveal" style="border-radius:14px;padding:22px 18px">
+      <iconify-icon icon="lucide:server" width="22" style="color:#EF4444;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Centralized Servers</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">Single point of failure — one server goes down, everything stops</p>
+    </div>
+    <div class="glass-red reveal" style="border-radius:14px;padding:22px 18px">
+      <iconify-icon icon="lucide:database" width="22" style="color:#EF4444;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Data Controlled by Companies</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">Your data belongs to them, not you</p>
+    </div>
+    <div class="glass-red reveal" style="border-radius:14px;padding:22px 18px">
+      <iconify-icon icon="lucide:eye-off" width="22" style="color:#EF4444;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Privacy Issues</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">Data breaches, surveillance, selling user info</p>
+    </div>
+    <div class="glass-red reveal" style="border-radius:14px;padding:22px 18px">
+      <iconify-icon icon="lucide:shield-off" width="22" style="color:#EF4444;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Trust Issues</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">You must trust the company to do the right thing</p>
+    </div>
+  </div>
+  <div class="reveal" style="margin-top:20px;padding:12px 18px;border-radius:10px;background:rgba(239,68,68,.04);border:1px dashed rgba(239,68,68,.15);display:flex;align-items:center;gap:8px">
+    <iconify-icon icon="lucide:clock" width="15" style="color:#EF4444;flex-shrink:0"></iconify-icon>
+    <p style="font-size:12px;color:rgba(255,255,255,.35)">Server downtime = users locked out of their own accounts & data</p>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>User ko company pe depend rehna padta hai</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 4: CORE IDEA ============ -->
+<section class="section" id="s4">
+<div style="max-width:840px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(34,197,94,.1);color:#22C55E;border:1px solid rgba(34,197,94,.2)">
+      <iconify-icon icon="lucide:zap" width="11"></iconify-icon> Core Idea
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(30px,5vw,48px);font-weight:500;letter-spacing:-.02em;margin-bottom:28px">
+    The DApp <span style="color:#22C55E">Philosophy</span>
+  </h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px">
+    <div class="glass-green reveal" style="border-radius:14px;padding:22px 16px;text-align:center">
+      <iconify-icon icon="lucide:unplug" width="24" style="color:#22C55E;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600">No Middleman</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.3);margin-top:3px">Direct interaction</p>
+    </div>
+    <div class="glass-green reveal" style="border-radius:14px;padding:22px 16px;text-align:center">
+      <iconify-icon icon="lucide:users" width="24" style="color:#22C55E;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600">Peer-to-Peer</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.3);margin-top:3px">Users connect directly</p>
+    </div>
+    <div class="glass-green reveal" style="border-radius:14px;padding:22px 16px;text-align:center">
+      <iconify-icon icon="lucide:shield-check" width="24" style="color:#22C55E;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600">Trustless System</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.3);margin-top:3px">No need to trust anyone</p>
+    </div>
+  </div>
+  <div class="reveal" style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:24px 28px">
+    <p style="font-size:10px;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:14px;text-align:center">How It Works</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
+      <div class="flow-node glass" style="border-color:rgba(59,130,246,.25)"><iconify-icon icon="lucide:user" width="14" style="color:#3B82F6;margin-right:4px"></iconify-icon>User</div>
+      <span class="flow-arrow"><iconify-icon icon="lucide:chevron-right"></iconify-icon></span>
+      <div class="flow-node glass" style="border-color:rgba(168,85,247,.25)"><iconify-icon icon="lucide:file-code" width="14" style="color:#A855F7;margin-right:4px"></iconify-icon>Smart Contract</div>
+      <span class="flow-arrow" style="animation-delay:.3s"><iconify-icon icon="lucide:chevron-right"></iconify-icon></span>
+      <div class="flow-node glass" style="border-color:rgba(34,197,94,.25)"><iconify-icon icon="lucide:check-circle" width="14" style="color:#22C55E;margin-right:4px"></iconify-icon>Result</div>
+    </div>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Yaha decision code leta hai, insaan nahi</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 5: ARCHITECTURE ============ -->
+<section class="section" id="s5">
+<div style="max-width:940px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(59,130,246,.1);color:#3B82F6;border:1px solid rgba(59,130,246,.2)">
+      <iconify-icon icon="lucide:layers" width="11"></iconify-icon> Architecture
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(28px,4.5vw,42px);font-weight:500;letter-spacing:-.02em;margin-bottom:28px">
+    DApp Architecture <span style="color:rgba(255,255,255,.3)">(Deep)</span>
+  </h2>
+  <div class="reveal" style="display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-bottom:24px">
+    <div class="flow-node" style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.22)"><iconify-icon icon="lucide:user" width="13" style="color:#3B82F6"></iconify-icon><span style="margin-left:4px">User</span></div>
+    <span class="flow-arrow"><iconify-icon icon="lucide:chevron-right"></iconify-icon></span>
+    <div class="flow-node" style="background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.22)"><iconify-icon icon="lucide:layout" width="13" style="color:#A855F7"></iconify-icon><span style="margin-left:4px">Frontend</span></div>
+    <span class="flow-arrow" style="animation-delay:.15s"><iconify-icon icon="lucide:chevron-right"></iconify-icon></span>
+    <div class="flow-node" style="background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.22)"><iconify-icon icon="lucide:globe" width="13" style="color:#EAB308"></iconify-icon><span style="margin-left:4px">Web3</span></div>
+    <span class="flow-arrow" style="animation-delay:.3s"><iconify-icon icon="lucide:chevron-right"></iconify-icon></span>
+    <div class="flow-node" style="background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.22)"><iconify-icon icon="lucide:wallet" width="13" style="color:#F97316"></iconify-icon><span style="margin-left:4px">Wallet</span></div>
+    <span class="flow-arrow" style="animation-delay:.45s"><iconify-icon icon="lucide:chevron-right"></iconify-icon></span>
+    <div class="flow-node" style="background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.22)"><iconify-icon icon="lucide:file-code" width="13" style="color:#22C55E"></iconify-icon><span style="margin-left:4px">Contract</span></div>
+    <span class="flow-arrow" style="animation-delay:.6s"><iconify-icon icon="lucide:chevron-right"></iconify-icon></span>
+    <div class="flow-node" style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.22)"><iconify-icon icon="lucide:boxes" width="13" style="color:#6366F1"></iconify-icon><span style="margin-left:4px">Blockchain</span></div>
+    <span class="flow-arrow" style="animation-delay:.75s"><iconify-icon icon="lucide:chevron-right"></iconify-icon></span>
+    <div class="flow-node" style="background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.22)"><iconify-icon icon="lucide:cpu" width="13" style="color:#EC4899"></iconify-icon><span style="margin-left:4px">Nodes</span></div>
+  </div>
+  <div class="reveal glass" style="border-radius:12px;padding:16px 22px;display:flex;align-items:center;gap:10px">
+    <iconify-icon icon="lucide:info" width="16" style="color:#3B82F6;flex-shrink:0"></iconify-icon>
+    <p style="font-size:13px;color:rgba(255,255,255,.45);line-height:1.6">Every layer has a specific responsibility. No single layer controls everything — that's the beauty of decentralization.</p>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Ye pura flow samajhna important hai. Har layer ka apna role hai</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 6: COMPONENTS ============ -->
+<section class="section" id="s6">
+<div style="max-width:880px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(168,85,247,.12);color:#A855F7;border:1px solid rgba(168,85,247,.2)">
+      <iconify-icon icon="lucide:puzzle" width="11"></iconify-icon> Components
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(28px,4.5vw,42px);font-weight:500;letter-spacing:-.02em;margin-bottom:24px">
+    Components Explained
+  </h2>
+  <div style="display:grid;gap:8px">
+    <div class="glass reveal" style="border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:14px">
+      <div style="width:36px;height:36px;border-radius:9px;background:rgba(168,85,247,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0"><iconify-icon icon="lucide:layout" width="17" style="color:#A855F7"></iconify-icon></div>
+      <div style="flex:1"><span style="font-size:14px;font-weight:600">Frontend</span><span style="color:#A855F7;margin:0 8px">→</span><span style="font-size:12px;color:rgba(255,255,255,.38)">User Interface (React, Vue, HTML)</span></div>
+    </div>
+    <div class="glass reveal" style="border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:14px">
+      <div style="width:36px;height:36px;border-radius:9px;background:rgba(234,179,8,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0"><iconify-icon icon="lucide:globe" width="17" style="color:#EAB308"></iconify-icon></div>
+      <div style="flex:1"><span style="font-size:14px;font-weight:600">Web3 Library</span><span style="color:#EAB308;margin:0 8px">→</span><span style="font-size:12px;color:rgba(255,255,255,.38)">Connection layer (ethers.js, web3.js)</span></div>
+    </div>
+    <div class="glass reveal" style="border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:14px">
+      <div style="width:36px;height:36px;border-radius:9px;background:rgba(249,115,22,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0"><iconify-icon icon="lucide:wallet" width="17" style="color:#F97316"></iconify-icon></div>
+      <div style="flex:1"><span style="font-size:14px;font-weight:600">Wallet (MetaMask)</span><span style="color:#F97316;margin:0 8px">→</span><span style="font-size:12px;color:rgba(255,255,255,.38)">Identity + Transaction Signature</span></div>
+    </div>
+    <div class="glass reveal" style="border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:14px">
+      <div style="width:36px;height:36px;border-radius:9px;background:rgba(34,197,94,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0"><iconify-icon icon="lucide:file-code" width="17" style="color:#22C55E"></iconify-icon></div>
+      <div style="flex:1"><span style="font-size:14px;font-weight:600">Smart Contract</span><span style="color:#22C55E;margin:0 8px">→</span><span style="font-size:12px;color:rgba(255,255,255,.38)">Application Logic (Solidity)</span></div>
+    </div>
+    <div class="glass reveal" style="border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:14px">
+      <div style="width:36px;height:36px;border-radius:9px;background:rgba(99,102,241,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0"><iconify-icon icon="lucide:boxes" width="17" style="color:#6366F1"></iconify-icon></div>
+      <div style="flex:1"><span style="font-size:14px;font-weight:600">Blockchain</span><span style="color:#6366F1;margin:0 8px">→</span><span style="font-size:12px;color:rgba(255,255,255,.38)">Permanent Storage (Ethereum, Solana)</span></div>
+    </div>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Backend ki jagah smart contract use hota hai</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 7: SMART CONTRACTS ============ -->
+<section class="section" id="s7">
+<div style="max-width:840px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(34,197,94,.1);color:#22C55E;border:1px solid rgba(34,197,94,.2)">
+      <iconify-icon icon="lucide:heart-pulse" width="11"></iconify-icon> Core Brain
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(30px,5vw,48px);font-weight:500;letter-spacing:-.02em;margin-bottom:28px">
+    Smart Contracts
+  </h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px">
+    <div class="glass-green reveal" style="border-radius:14px;padding:22px 18px">
+      <iconify-icon icon="lucide:play" width="22" style="color:#22C55E;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Self-Executing</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">Runs automatically when conditions are met — no human intervention</p>
+    </div>
+    <div class="glass-green reveal" style="border-radius:14px;padding:22px 18px">
+      <iconify-icon icon="lucide:lock" width="22" style="color:#22C55E;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Immutable</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">Once deployed, code cannot be changed — ever</p>
+    </div>
+    <div class="glass-green reveal" style="border-radius:14px;padding:22px 18px">
+      <iconify-icon icon="lucide:equal" width="22" style="color:#22C55E;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Deterministic</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">Same input always gives same output — predictable</p>
+    </div>
+  </div>
+  <div class="reveal" style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px 22px">
+    <p style="font-size:10px;color:rgba(255,255,255,.22);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:8px"><iconify-icon icon="lucide:code" width="11" style="margin-right:4px"></iconify-icon> Example Logic</p>
+    <code style="font-size:14px;color:#22C55E;font-family:'Manrope',monospace;font-weight:500"><span style="color:rgba(255,255,255,.28)">if</span> (payment received) <span style="color:rgba(255,255,255,.28)">→</span> <span style="color:#fff">product sent</span></code>
+    <p style="font-size:11px;color:rgba(255,255,255,.22);margin-top:6px">No one can stop this — it's written in stone on the blockchain</p>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Ye DApp ka heart hai</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 8: HOW DAPPS WORK ============ -->
+<section class="section" id="s8">
+<div style="max-width:860px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(59,130,246,.1);color:#3B82F6;border:1px solid rgba(59,130,246,.2)">
+      <iconify-icon icon="lucide:workflow" width="11"></iconify-icon> Step by Step
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(28px,4.5vw,42px);font-weight:500;letter-spacing:-.02em;margin-bottom:24px">
+    How DApps Work
+  </h2>
+  <div style="display:grid;gap:7px">
+    <div class="glass reveal" style="border-radius:9px;padding:12px 18px;display:flex;align-items:center;gap:12px">
+      <span style="width:26px;height:26px;border-radius:7px;background:rgba(59,130,246,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#3B82F6;flex-shrink:0">1</span>
+      <span style="font-size:13px;font-weight:500">User opens the DApp in browser</span>
+    </div>
+    <div class="glass reveal" style="border-radius:9px;padding:12px 18px;display:flex;align-items:center;gap:12px">
+      <span style="width:26px;height:26px;border-radius:7px;background:rgba(168,85,247,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#A855F7;flex-shrink:0">2</span>
+      <span style="font-size:13px;font-weight:500">Wallet connection established (MetaMask)</span>
+    </div>
+    <div class="glass reveal" style="border-radius:9px;padding:12px 18px;display:flex;align-items:center;gap:12px">
+      <span style="width:26px;height:26px;border-radius:7px;background:rgba(234,179,8,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#EAB308;flex-shrink:0">3</span>
+      <span style="font-size:13px;font-weight:500">Transaction request sent to blockchain</span>
+    </div>
+    <div class="glass reveal" style="border-radius:9px;padding:12px 18px;display:flex;align-items:center;gap:12px">
+      <span style="width:26px;height:26px;border-radius:7px;background:rgba(34,197,94,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#22C55E;flex-shrink:0">4</span>
+      <span style="font-size:13px;font-weight:500">Smart contract executes the logic</span>
+    </div>
+    <div class="glass reveal" style="border-radius:9px;padding:12px 18px;display:flex;align-items:center;gap:12px">
+      <span style="width:26px;height:26px;border-radius:7px;background:rgba(249,115,22,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#F97316;flex-shrink:0">5</span>
+      <span style="font-size:13px;font-weight:500">Blockchain nodes validate the transaction</span>
+    </div>
+    <div class="glass reveal" style="border-radius:9px;padding:12px 18px;display:flex;align-items:center;gap:12px">
+      <span style="width:26px;height:26px;border-radius:7px;background:rgba(236,72,153,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#EC4899;flex-shrink:0">6</span>
+      <span style="font-size:13px;font-weight:500">Result returned to the user's frontend</span>
+    </div>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Har step blockchain verify karta hai</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 9: GAS FEES ============ -->
+<section class="section" id="s9">
+<div style="max-width:840px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(234,179,8,.1);color:#EAB308;border:1px solid rgba(234,179,8,.2)">
+      <iconify-icon icon="lucide:fuel" width="11"></iconify-icon> Gas Fees
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(28px,4.5vw,42px);font-weight:500;letter-spacing:-.02em;margin-bottom:24px">
+    Gas Fees & Transactions
+  </h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+    <div class="glass reveal" style="border-radius:14px;padding:22px 18px">
+      <iconify-icon icon="lucide:zap" width="22" style="color:#EAB308;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">What is Gas?</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.6">Execution fee paid to network validators for processing your transaction</p>
+    </div>
+    <div class="glass reveal" style="border-radius:14px;padding:22px 18px">
+      <iconify-icon icon="lucide:coins" width="22" style="color:#F97316;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Paid in Crypto</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.6">ETH on Ethereum, SOL on Solana — native token of the network</p>
+    </div>
+    <div class="glass reveal" style="border-radius:14px;padding:22px 18px;grid-column:span 2">
+      <iconify-icon icon="lucide:pencil" width="22" style="color:#3B82F6;margin-bottom:8px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Required for Write Operations Only</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.6">Reading data = Free &nbsp;|&nbsp; Writing / Changing state = Paid (gas fee)</p>
+    </div>
+  </div>
+  <div class="reveal" style="background:rgba(234,179,8,.04);border:1px solid rgba(234,179,8,.12);border-radius:12px;padding:16px 20px">
+    <p style="font-size:10px;color:rgba(255,255,255,.22);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:8px">Ethereum Example</p>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:5px;font-size:12px"><span style="width:8px;height:8px;border-radius:50%;background:#22C55E"></span><span style="color:rgba(255,255,255,.4)">Simple transfer</span><span style="color:#22C55E;font-weight:600">~21k gas</span></div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:12px"><span style="width:8px;height:8px;border-radius:50%;background:#EAB308"></span><span style="color:rgba(255,255,255,.4)">Token swap</span><span style="color:#EAB308;font-weight:600">~150k gas</span></div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:12px"><span style="width:8px;height:8px;border-radius:50%;background:#EF4444"></span><span style="color:rgba(255,255,255,.4)">Complex contract</span><span style="color:#EF4444;font-weight:600">~500k+ gas</span></div>
+    </div>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Complex operations = more gas</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 10: STATE & DATA ============ -->
+<section class="section" id="s10">
+<div style="max-width:840px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(99,102,241,.1);color:#6366F1;border:1px solid rgba(99,102,241,.2)">
+      <iconify-icon icon="lucide:database" width="11"></iconify-icon> Data Handling
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(28px,4.5vw,42px);font-weight:500;letter-spacing:-.02em;margin-bottom:24px">
+    State & Data Handling
+  </h2>
+  <div class="reveal" style="background:rgba(99,102,241,.05);border:1px solid rgba(99,102,241,.12);border-radius:14px;padding:22px;margin-bottom:18px">
+    <p style="font-size:15px;font-weight:600;margin-bottom:6px"><iconify-icon icon="lucide:brain" width="16" style="color:#6366F1;margin-right:5px"></iconify-icon>State = Contract's Memory</p>
+    <p style="font-size:12px;color:rgba(255,255,255,.4);line-height:1.6">Everything a contract remembers: token balances, vote counts, ownership records, approval lists — all stored on-chain</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+    <div class="glass-green reveal" style="border-radius:14px;padding:22px 18px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px"><iconify-icon icon="lucide:eye" width="18" style="color:#22C55E"></iconify-icon><span style="font-size:14px;font-weight:600;color:#22C55E">Read</span></div>
+      <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.6;margin-bottom:8px">Query data from contract</p>
+      <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:5px;background:rgba(34,197,94,.1);font-size:10px;font-weight:700;color:#22C55E"><iconify-icon icon="lucide:check-circle" width="11"></iconify-icon> FREE</span>
+    </div>
+    <div class="glass-red reveal" style="border-radius:14px;padding:22px 18px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px"><iconify-icon icon="lucide:pencil" width="18" style="color:#EF4444"></iconify-icon><span style="font-size:14px;font-weight:600;color:#EF4444">Write</span></div>
+      <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.6;margin-bottom:8px">Modify contract state</p>
+      <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:5px;background:rgba(239,68,68,.1);font-size:10px;font-weight:700;color:#EF4444"><iconify-icon icon="lucide:coins" width="11"></iconify-icon> PAID (Gas)</span>
+    </div>
+  </div>
+  <div class="reveal glass" style="border-radius:9px;padding:12px 18px;display:flex;align-items:center;gap:8px">
+    <iconify-icon icon="lucide:hard-drive" width="15" style="color:#6366F1;flex-shrink:0"></iconify-icon>
+    <p style="font-size:12px;color:rgba(255,255,255,.4)">Blockchain = Database of DApps (but unlike traditional DBs, it's public & immutable)</p>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Blockchain = database of DApps</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 11: CONSENSUS ============ -->
+<section class="section" id="s11">
+<div style="max-width:840px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(249,115,22,.1);color:#F97316;border:1px solid rgba(249,115,22,.2)">
+      <iconify-icon icon="lucide:shield" width="11"></iconify-icon> Security
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(28px,4.5vw,42px);font-weight:500;letter-spacing:-.02em;margin-bottom:6px">
+    Consensus Mechanism
+  </h2>
+  <p class="reveal" style="font-size:13px;color:rgba(255,255,255,.35);margin-bottom:24px">How the network agrees on what's true — without a central authority</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px">
+    <div class="glass reveal" style="border-radius:14px;padding:24px 18px;position:relative">
+      <div style="position:absolute;top:10px;right:10px"><span style="font-size:8px;padding:2px 7px;border-radius:3px;background:rgba(239,68,68,.1);color:#EF4444;font-weight:700;letter-spacing:.04em">LEGACY</span></div>
+      <iconify-icon icon="lucide:pickaxe" width="24" style="color:#F97316;margin-bottom:10px"></iconify-icon>
+      <p style="font-size:15px;font-weight:600;margin-bottom:4px">Proof of Work</p>
+      <p style="font-size:10px;color:rgba(255,255,255,.25);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;font-weight:600">PoW</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.6">Miners solve complex math puzzles. First to solve adds block. High energy use.</p>
+      <p style="font-size:10px;color:rgba(255,255,255,.2);margin-top:8px">Used by: Bitcoin</p>
+    </div>
+    <div class="glass reveal" style="border-radius:14px;padding:24px 18px;position:relative;border-color:rgba(34,197,94,.18)">
+      <div style="position:absolute;top:10px;right:10px"><span style="font-size:8px;padding:2px 7px;border-radius:3px;background:rgba(34,197,94,.12);color:#22C55E;font-weight:700;letter-spacing:.04em">CURRENT</span></div>
+      <iconify-icon icon="lucide:coins" width="24" style="color:#22C55E;margin-bottom:10px"></iconify-icon>
+      <p style="font-size:15px;font-weight:600;margin-bottom:4px">Proof of Stake</p>
+      <p style="font-size:10px;color:rgba(255,255,255,.25);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;font-weight:600">PoS</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.6">Validators stake crypto. Chosen randomly to validate. 99% less energy.</p>
+      <p style="font-size:10px;color:rgba(255,255,255,.2);margin-top:8px">Used by: <span style="color:#22C55E;font-weight:600">Ethereum</span>, Solana, Cardano</p>
+    </div>
+  </div>
+  <div class="reveal" style="background:rgba(34,197,94,.03);border:1px solid rgba(34,197,94,.1);border-radius:9px;padding:12px 18px;display:flex;align-items:center;gap:8px">
+    <iconify-icon icon="lucide:info" width="15" style="color:#22C55E;flex-shrink:0"></iconify-icon>
+    <p style="font-size:12px;color:rgba(255,255,255,.38)">Ethereum switched PoW → PoS in "The Merge" (Sept 2022), reducing energy by ~99.95%</p>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Ye system ko secure banata hai</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 12: CHALLENGES ============ -->
+<section class="section" id="s12">
+<div style="max-width:860px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(239,68,68,.1);color:#EF4444;border:1px solid rgba(239,68,68,.2)">
+      <iconify-icon icon="lucide:alert-circle" width="11"></iconify-icon> Challenges
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(28px,4.5vw,42px);font-weight:500;letter-spacing:-.02em;margin-bottom:24px">
+    Challenges of DApps
+  </h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px">
+    <div class="glass-red reveal" style="border-radius:14px;padding:22px 16px">
+      <iconify-icon icon="lucide:gauge" width="24" style="color:#EF4444;margin-bottom:10px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Scalability</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">~15 TPS on Ethereum vs Visa's 65,000 TPS</p>
+    </div>
+    <div class="glass-red reveal" style="border-radius:14px;padding:22px 16px">
+      <iconify-icon icon="lucide:trending-up" width="24" style="color:#EF4444;margin-bottom:10px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">High Gas Fees</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">A simple swap can cost $5–$50+ during peak</p>
+    </div>
+    <div class="glass-red reveal" style="border-radius:14px;padding:22px 16px">
+      <iconify-icon icon="lucide:frown" width="24" style="color:#EF4444;margin-bottom:10px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Complex UX</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">Wallet setup, seed phrases, gas settings — confusing</p>
+    </div>
+    <div class="glass-red reveal" style="border-radius:14px;padding:22px 16px">
+      <iconify-icon icon="lucide:bug" width="24" style="color:#EF4444;margin-bottom:10px"></iconify-icon>
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px">Contract Bugs</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.32);line-height:1.5">Immutable code = bugs are permanent — millions lost</p>
+    </div>
+  </div>
+  <div class="reveal" style="margin-top:18px;padding:12px 18px;border-radius:9px;background:rgba(59,130,246,.04);border:1px dashed rgba(59,130,246,.15);display:flex;align-items:center;gap:8px">
+    <iconify-icon icon="lucide:rocket" width="15" style="color:#3B82F6;flex-shrink:0"></iconify-icon>
+    <p style="font-size:11px;color:rgba(255,255,255,.35)">Solutions: Layer 2 (Arbitrum, Optimism), Account Abstraction, ZK Rollups, Formal Verification</p>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Ye limitations abhi solve ho rahi hain</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 13: USE CASES ============ -->
+<section class="section" id="s13">
+<div style="max-width:860px;width:100%;position:relative;z-index:1">
+  <div class="reveal-left" style="margin-bottom:8px">
+    <span class="tag" style="background:rgba(34,197,94,.1);color:#22C55E;border:1px solid rgba(34,197,94,.2)">
+      <iconify-icon icon="lucide:rocket" width="11"></iconify-icon> Real World
+    </span>
+  </div>
+  <h2 class="font-oswald reveal-left" style="font-size:clamp(28px,4.5vw,42px);font-weight:500;letter-spacing:-.02em;margin-bottom:24px">
+    Real Use Cases
+  </h2>
+  <div style="display:grid;gap:12px">
+    <div class="glass reveal" style="border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;transition:all .3s ease;cursor:default" onmouseenter="this.style.borderColor='rgba(168,85,247,.25)';this.style.background='rgba(168,85,247,.04)'" onmouseleave="this.style.borderColor='rgba(255,255,255,.07)';this.style.background='rgba(255,255,255,.03)'">
+      <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,rgba(168,85,247,.15),rgba(99,102,241,.15));display:flex;align-items:center;justify-content:center;flex-shrink:0"><iconify-icon icon="lucide:landmark" width="22" style="color:#A855F7"></iconify-icon></div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap"><span style="font-size:15px;font-weight:600">DeFi</span><span style="font-size:9px;padding:2px 7px;border-radius:3px;background:rgba(168,85,247,.1);color:#A855F7;font-weight:700">Decentralized Finance</span></div>
+        <p style="font-size:11px;color:rgba(255,255,255,.35)">Lending, borrowing, trading — without banks</p>
+      </div>
+      <div style="text-align:right;flex-shrink:0"><p style="font-size:13px;font-weight:600;color:#A855F7">Aave</p><p style="font-size:9px;color:rgba(255,255,255,.2)">Uniswap, Compound</p></div>
+    </div>
+    <div class="glass reveal" style="border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;transition:all .3s ease;cursor:default" onmouseenter="this.style.borderColor='rgba(234,179,8,.25)';this.style.background='rgba(234,179,8,.04)'" onmouseleave="this.style.borderColor='rgba(255,255,255,.07)';this.style.background='rgba(255,255,255,.03)'">
+      <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,rgba(234,179,8,.15),rgba(249,115,22,.15));display:flex;align-items:center;justify-content:center;flex-shrink:0"><iconify-icon icon="lucide:image" width="22" style="color:#EAB308"></iconify-icon></div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap"><span style="font-size:15px;font-weight:600">NFT</span><span style="font-size:9px;padding:2px 7px;border-radius:3px;background:rgba(234,179,8,.1);color:#EAB308;font-weight:700">Digital Ownership</span></div>
+        <p style="font-size:11px;color:rgba(255,255,255,.35)">Unique digital assets — art, music, gaming items</p>
+      </div>
+      <div style="text-align:right;flex-shrink:0"><p style="font-size:13px;font-weight:600;color:#EAB308">OpenSea</p><p style="font-size:9px;color:rgba(255,255,255,.2)">Blur, Magic Eden</p></div>
+    </div>
+    <div class="glass reveal" style="border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;transition:all .3s ease;cursor:default" onmouseenter="this.style.borderColor='rgba(34,197,94,.25)';this.style.background='rgba(34,197,94,.04)'" onmouseleave="this.style.borderColor='rgba(255,255,255,.07)';this.style.background='rgba(255,255,255,.03)'">
+      <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,rgba(34,197,94,.15),rgba(59,130,246,.15));display:flex;align-items:center;justify-content:center;flex-shrink:0"><iconify-icon icon="lucide:gamepad-2" width="22" style="color:#22C55E"></iconify-icon></div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap"><span style="font-size:15px;font-weight:600">Gaming</span><span style="font-size:9px;padding:2px 7px;border-radius:3px;background:rgba(34,197,94,.1);color:#22C55E;font-weight:700">Play to Earn</span></div>
+        <p style="font-size:11px;color:rgba(255,255,255,.35)">Own in-game assets, earn crypto by playing</p>
+      </div>
+      <div style="text-align:right;flex-shrink:0"><p style="font-size:13px;font-weight:600;color:#22C55E">Axie Infinity</p><p style="font-size:9px;color:rgba(255,255,255,.2)">Illuvium, Gods Unchained</p></div>
+    </div>
+  </div>
+  <div class="speaker-note reveal"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>DApps already real world mein use ho rahe hain</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============ SLIDE 14: CONCLUSION ============ -->
+<section class="section" id="s14">
+<div style="max-width:800px;width:100%;text-align:center;position:relative;z-index:1">
+  <div class="reveal-scale" style="margin-bottom:18px">
+    <span class="tag" style="background:rgba(168,85,247,.12);color:#A855F7;border:1px solid rgba(168,85,247,.25)">
+      <iconify-icon icon="lucide:flag" width="11"></iconify-icon> Conclusion
+    </span>
+  </div>
+  <h2 class="font-oswald reveal" style="font-size:clamp(30px,5vw,50px);font-weight:500;letter-spacing:-.02em;margin-bottom:28px">
+    The DApp <span style="color:#A855F7">Mapping</span>
+  </h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:28px">
+    <div class="glass-purple reveal" style="border-radius:14px;padding:20px 14px">
+      <iconify-icon icon="lucide:server" width="20" style="color:rgba(255,255,255,.2);margin-bottom:6px"></iconify-icon>
+      <p style="font-size:10px;color:rgba(255,255,255,.25);text-decoration:line-through;margin-bottom:4px">Backend</p>
+      <p style="font-size:14px;font-weight:600;color:#A855F7">Smart Contract</p>
+    </div>
+    <div class="glass-purple reveal" style="border-radius:14px;padding:20px 14px">
+      <iconify-icon icon="lucide:database" width="20" style="color:rgba(255,255,255,.2);margin-bottom:6px"></iconify-icon>
+      <p style="font-size:10px;color:rgba(255,255,255,.25);text-decoration:line-through;margin-bottom:4px">Database</p>
+      <p style="font-size:14px;font-weight:600;color:#A855F7">Blockchain</p>
+    </div>
+    <div class="glass-purple reveal" style="border-radius:14px;padding:20px 14px">
+      <iconify-icon icon="lucide:log-in" width="20" style="color:rgba(255,255,255,.2);margin-bottom:6px"></iconify-icon>
+      <p style="font-size:10px;color:rgba(255,255,255,.25);text-decoration:line-through;margin-bottom:4px">Login</p>
+      <p style="font-size:14px;font-weight:600;color:#A855F7">Wallet</p>
+    </div>
+    <div class="glass-purple reveal" style="border-radius:14px;padding:20px 14px">
+      <iconify-icon icon="lucide:handshake" width="20" style="color:rgba(255,255,255,.2);margin-bottom:6px"></iconify-icon>
+      <p style="font-size:10px;color:rgba(255,255,255,.25);text-decoration:line-through;margin-bottom:4px">Trust</p>
+      <p style="font-size:14px;font-weight:600;color:#A855F7">Code</p>
+    </div>
+  </div>
+  <div class="reveal" style="background:linear-gradient(135deg,rgba(168,85,247,.07),rgba(59,130,246,.07));border:1px solid rgba(168,85,247,.18);border-radius:16px;padding:24px 26px;animation:pulseGlow 4s ease-in-out infinite">
+    <iconify-icon icon="lucide:sparkles" width="18" style="color:#A855F7;margin-bottom:6px"></iconify-icon>
+    <p style="font-size:clamp(14px,2vw,18px);font-weight:500;line-height:1.5">
+      DApps represent the future of<br><span class="font-oswald" style="font-size:clamp(17px,2.5vw,24px);color:#A855F7;font-weight:500">Decentralized Internet (Web3)</span>
+    </p>
+  </div>
+  <div class="speaker-note reveal" style="justify-content:center;margin-top:24px"><iconify-icon icon="lucide:mic" width="14"></iconify-icon>Ye internet ka next evolution hai</div>
+  <div class="reveal" style="margin-top:40px;padding-top:24px;border-top:1px solid rgba(255,255,255,.05)">
+    <p style="font-size:11px;color:rgba(255,255,255,.15);letter-spacing:.04em">Thank You &nbsp;·&nbsp; Name &nbsp;/&nbsp; Class &nbsp;/&nbsp; Date</p>
+  </div>
+</div>
+</section>
+
+<!-- ============ FOOTER SPACE ============ -->
+<div style="height:60px"></div>
+
+<script>
+// Build side nav pips
+const sections = document.querySelectorAll('section[id]');
+const sideNav = document.getElementById('sideNav');
+sections.forEach((s, i) => {
+  const pip = document.createElement('div');
+  pip.className = 'nav-pip';
+  pip.title = `Slide ${i + 1}`;
+  pip.onclick = () => s.scrollIntoView({ behavior: 'smooth' });
+  sideNav.appendChild(pip);
+});
+
+// Scroll-based reveal + active pip
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-scale');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+revealEls.forEach(el => observer.observe(el));
+
+// Active pip tracking
+const pipObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const idx = Array.from(sections).indexOf(entry.target);
+      sideNav.querySelectorAll('.nav-pip').forEach((p, i) => {
+        p.classList.toggle('active', i === idx);
+      });
+    }
+  });
+}, { threshold: 0.4 });
+
+sections.forEach(s => pipObserver.observe(s));
+</script>
+</body>
+</html>
